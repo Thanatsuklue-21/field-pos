@@ -44,3 +44,9 @@ test('approved Pure Matcha reconciliation refuses to overwrite an owner-edited f
   assert.equal(findApprovedRecipeDrift(menu).length,0);
   assert.throws(()=>applyApprovedRecipeUpdate(menu,'pure-matcha-2026-10-12-5-180'),/approved_recipe_not_legacy_match/);
 });
+
+test('a sweetened variant that shares the legacy matcha and water is not legacy drift',()=>{
+  const menu=[{id:'pure-matcha',name:'เพียวมัทฉะ',variants:[{label:'หวานน้อย',recipe:{items:{matcha:4,water:170,syrup:10,cup16:1,straw:1,ice:230}}}]}];
+  assert.equal(findApprovedRecipeDrift(menu).length,0);
+  assert.throws(()=>applyApprovedRecipeUpdate(menu,'pure-matcha-2026-10-12-5-180'),/approved_recipe_not_legacy_match/);
+});
