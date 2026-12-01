@@ -1223,7 +1223,7 @@ function PosView({session}:{session:Session}){
   },[]);
   const hasPendingPrompt=!!pendingRead()&&!pendingRead()?.parked;
   // QR on screen: show only the QR, its confirm button and the escape hatches.
-  const qrFocus=method==="promptpay"&&!!prompt?.qrUrl&&!prompt?.paid;
+  const qrFocus=method==="promptpay"&&prompt?.provider==="direct"&&!!prompt?.qrUrl&&!prompt?.paid;
   const quickCashAmounts=Array.from(new Set([Math.ceil(netPayable/100)*100,100,500,1000])).filter(v=>v>=netPayable&&v>0).sort((a,b)=>a-b).slice(0,3);
   const otherPaymentActive=["bank","card","delivery"].includes(method);
   const showOtherPayments=otherPaymentOpen||otherPaymentActive;
