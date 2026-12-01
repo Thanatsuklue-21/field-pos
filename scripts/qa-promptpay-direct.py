@@ -71,25 +71,17 @@ with sync_playwright() as p:
     payment.get_by_role("button",name=re.compile(r"PromptPay")).click()
     payment.get_by_role("button",name="สร้าง QR ให้ลูกค้า",exact=True).click()
     expect(payment.get_by_alt_text("PromptPay QR")).to_be_visible()
-    expect(payment.get_by_text(re.compile("ยอดล็อก ฿55.*เข้าบัญชีร้านโดยตรง"))).to_be_visible()
-    # Notification never arrives: two-step manual confirm.
+    expect(payment.get_by_text(re.compile("ยอด ฿55.*เข้าบัญชีร้านโดยตรง"))).to_be_visible()
+    # No paid notification app: the QR screen shows one big confirm button and nothing else to distract.
     page.wait_for_timeout(3500)
     assert counters["confirm"]==0 and counters["splitPay"]==0, counters
-    fallback=payment.get_by_role("button",name=re.compile("แจ้งเตือนไม่มา"))
-    box=fallback.bounding_box();assert box and box["height"]>=44,box
-    fallback.click()
-    ask=payment.get_by_role("alertdialog",name="ยืนยันเห็นเงินเข้า")
-    expect(ask).to_be_visible()
-    ask.get_by_role("button",name="ยังไม่เห็น",exact=True).click()
-    expect(ask).to_have_count(0)
-    assert counters["confirm"]==0, counters
-    fallback.click()
-    page.wait_for_timeout(600)
-    yes=payment.get_by_role("alertdialog",name="ยืนยันเห็นเงินเข้า").get_by_role("button",name="เห็นแล้ว · ปิดบิล",exact=True)
-    yb=yes.bounding_box();footer=payment.get_by_role("button",name="กำลังรอผล QR เดิม...",exact=True).bounding_box()
-    assert yb and footer and yb["y"]+yb["height"]<=footer["y"]-8,(yb,footer)  # visible above the sticky footer without manual scrolling
+    expect(payment.get_by_role("button",name="สร้าง QR ให้ลูกค้า",exact=True)).to_have_count(0)
+    expect(payment.get_by_role("button",name="ตัวเลือกบิล / สมาชิก")).to_have_count(0)
+    yes=payment.get_by_role("button",name="เงินเข้าแล้ว ฿55 · ปิดบิล",exact=True)
+    yb=yes.bounding_box();assert yb and yb["height"]>=52,yb
+    assert yb["y"]+yb["height"]<=844,yb  # visible without scrolling
     page.screenshot(path=str(output/"direct-confirm-390.png"))
-    payment.get_by_role("alertdialog",name="ยืนยันเห็นเงินเข้า").get_by_role("button",name="เห็นแล้ว · ปิดบิล",exact=True).click()
+    yes.click()
     expect(page.get_by_text("ชำระเงินสำเร็จ",exact=True)).to_be_visible(timeout=12000)
     assert counters["confirm"]==1, counters
     assert counters["splitPay"]==1, counters

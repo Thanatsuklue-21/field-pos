@@ -162,10 +162,12 @@ test('HTTP: manual confirm fallback and operator release of an unpaid QR',async 
   assert.equal(again.status,200);assert.equal((await state(db)).sales.length,1);
 });
 
-test('POS shows the two-step manual confirm only for pending own-account QR and speaks Thai on transfer',async()=>{
+test('POS shows the one-tap manual confirm only for pending own-account QR and speaks Thai on transfer',async()=>{
   const pos=await readFile(new URL('../app/pos/page.tsx',import.meta.url),'utf8');
   assert.match(pos,/prompt\.provider==="direct"&&!prompt\.paid&&String\(prompt\.status\|\|""\)==="pending"/);
   assert.match(pos,/data-direct-confirm-yes/);
+  assert.match(pos,/const qrFocus=method==="promptpay"&&!!prompt\?\.qrUrl&&!prompt\?\.paid/);
+  assert.doesNotMatch(pos,/แจ้งเตือนไม่มา/);
   assert.match(pos,/u\.lang="th-TH"/);
   assert.match(pos,/if\(opts\.payment==="promptpay"\)announcePayment/);
 });
