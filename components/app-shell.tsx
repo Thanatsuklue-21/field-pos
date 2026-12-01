@@ -3,7 +3,7 @@ import {useEffect,useMemo,useState} from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {BarChart3,ClipboardList,ListOrdered,Package2,Settings,ShoppingBag,Sparkles,Boxes,LayoutDashboard,ReceiptText,Users,BookOpenCheck,CalendarCheck2,DatabaseBackup,UserCog,ScrollText,Calculator,ShieldCheck,HelpCircle,X} from "lucide-react";
+import {BarChart3,ClipboardList,ListOrdered,Package2,Settings,ShoppingBag,Boxes,LayoutDashboard,ReceiptText,Users,BookOpenCheck,CalendarCheck2,DatabaseBackup,UserCog,ScrollText,Calculator,ShieldCheck,HelpCircle,X} from "lucide-react";
 import {useAppStore} from "@/stores/app-store";
 import {dict} from "@/lib/i18n";
 import {BACK_OFFICE_GROUPS,defaultWorkRoute,workModeForPath} from "@/lib/work-modes.mjs";
@@ -53,7 +53,7 @@ export default function AppShell({children}:{children:React.ReactNode}){
     <PosWebVitals session={session}/>
     <div className="flex h-full gap-2 sm:gap-3 md:gap-4">
       <aside className="glass card hidden w-[172px] shrink-0 flex-col items-center py-5 md:flex xl:w-[220px]">
-        <div className="mb-5 flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-full border border-[#d4af37]/45 bg-[#d4af37]/10"><Sparkles size={19} className="gold"/></div><div className="hidden xl:block"><b className="tracking-[.3em]">FIELD</b><small className="block text-[10px] text-slate-600">POS</small></div></div>
+        <div className="mb-5 flex flex-col items-center gap-1"><img src="/field-logo.png" alt="Field Cafe" width={96} height={96} className="h-20 w-20 xl:h-24 xl:w-24"/><small className="text-[10px] font-bold tracking-[.3em] text-[#1f4d3a]">POS</small></div>
         <div className="w-full px-4 pb-2 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500 xl:block">{currentMode==="front"?"หน้าทำงาน · งานประจำวัน":"หลังร้าน · จัดการร้าน"}</div>
         <nav aria-label="งานประจำวัน" className="soft-scroll w-full space-y-1 overflow-y-auto px-3">
           {currentMode==="front"&&desktopPrimary.map(([href,key,Icon])=><Link key={href} href={href} prefetch={path==="/pos"?false:undefined} aria-label={t[key]} aria-current={path===href?"page":undefined} className={"flex min-h-11 items-center gap-2 rounded-full px-3 py-2.5 text-sm transition "+(path===href?"bg-[#d4af37]/16 font-semibold text-[#6f5510] shadow-sm":"text-slate-600 hover:bg-slate-100 hover:text-slate-950")}><Icon size={18}/><span className="min-w-0">{t[key]}</span></Link>)}
@@ -65,7 +65,7 @@ export default function AppShell({children}:{children:React.ReactNode}){
       </aside>
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[20px] border border-slate-300/80 bg-[#f3f5f7] shadow-[0_10px_30px_rgba(15,23,42,.08)] sm:rounded-[24px] md:rounded-[32px]">
         {session&&<header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2" aria-label="โหมดการทำงาน">
-          <div className="field-mode-label min-w-0 flex-1 overflow-hidden"><b className="block truncate text-xs text-[#1f4d3a]">{currentMode==="front"?"โหมดหน้าร้าน":"โหมดหลังร้าน"}</b><NetworkStatus/></div>
+          <img src="/field-logo.png" alt="Field Cafe" width={40} height={40} className="h-10 w-10 shrink-0 md:hidden"/><div className="field-mode-label min-w-0 flex-1 overflow-hidden"><b className="block truncate text-xs text-[#1f4d3a]">{currentMode==="front"?"โหมดหน้าร้าน":"โหมดหลังร้าน"}</b><NetworkStatus/></div>
           <nav aria-label="สลับโหมดการทำงาน" className="flex shrink-0 gap-1">
             {frontHome&&<Link href={frontHome} prefetch={false} aria-current={currentMode==="front"?"page":undefined} className={"flex min-h-11 items-center rounded-xl border px-3 text-xs font-bold "+(currentMode==="front"?"border-[#1f4d3a] bg-[#1f4d3a] text-white":"border-slate-200 bg-white text-slate-700")}>หน้าร้าน</Link>}
             {backHome&&<Link href={backHome} prefetch={false} aria-current={currentMode==="back"?"page":undefined} className={"flex min-h-11 items-center rounded-xl border px-3 text-xs font-bold "+(currentMode==="back"?"border-[#d4af37] bg-[#d4af37] text-black":"border-slate-200 bg-white text-slate-700")}>หลังร้าน</Link>}

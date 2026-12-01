@@ -7,7 +7,8 @@ export const metadata:Metadata={
   title:"FIELD POS",
   description:"FIELD Drink Shop Management System",
   applicationName:"FIELD POS",
-  appleWebApp:{capable:true,title:"FIELD POS",statusBarStyle:"default"}
+  appleWebApp:{capable:true,title:"FIELD POS",statusBarStyle:"default"},
+  icons:{icon:[{url:"/icon-192.png",sizes:"192x192",type:"image/png"}],apple:[{url:"/apple-touch-icon.png",sizes:"180x180"}]}
 };
 
 export const viewport:Viewport={

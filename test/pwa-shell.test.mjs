@@ -10,8 +10,8 @@ test("FIELD exposes an installable PWA manifest from the current app",async()=>{
   assert.match(manifest,/short_name:"FIELD"/);
   assert.match(manifest,/start_url:"\/pos"/);
   assert.match(manifest,/display:"standalone"/);
-  assert.match(manifest,/field-pos-icon\.svg/);
-  assert.match(manifest,/field-pos-icon-maskable\.svg/);
+  assert.match(manifest,/icon-512\.png/);
+  assert.match(manifest,/icon-maskable-512\.png/);
 });
 
 test("PWA registration is attached to the real app shell",async()=>{
