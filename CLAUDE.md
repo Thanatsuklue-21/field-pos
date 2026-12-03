@@ -47,23 +47,27 @@ Older audits in `docs/` are dated snapshots, not todo lists. Check the actual co
 - **Sweetness labels:** `หวาน` (100%) · `หวานน้อย` (50%) · `ไม่หวาน` (0%).
   - Do **not** show the word "ปกติ". `lib/domain/quick-order.mjs` still accepts it only as legacy input mapped to `หวาน`.
   - Americano (iced or hot) and Pure Matcha: ask the customer every cup. `ไม่หวาน` = no syrup.
-  - Cocoa, soda and coconut drinks have one sweetness level only, with no choice.
-- **Opening menu: 12 drinks.** All iced except hot Americano. One 16 oz cup size; no S/M/L. No blended drinks.
+  - Coconut drinks and แดงโซดา have one sweetness level only, with no choice. Cocoa and บ๊วยโซดา keep all three levels.
+- **Opening menu: 14 drinks (owner, 30 Nov 2026).** 11 iced (16 oz cup) + 3 hot (8 oz hot cup). No S/M/L. No blended drinks.
+  - กาแฟโบราณ was cut on 30 Nov and is a rotating item only (the POS has no boran product).
+  - 3 hot milk drinks (ลาเต้ร้อน, มัทฉะลาเต้ร้อน, โกโก้ร้อน) were added on 3 Dec. The proposed price of 55 is not confirmed and they are not in the POS yet.
 
   | Drink | Price (THB) |
   |---|---|
-  | อเมริกาโน่ | 45 |
+  | อเมริกาโน่ | 50 |
   | ลาเต้ | 60 |
   | เอสเย็น | 60 |
-  | กาแฟโบราณ | 45 |
+  | อเมริกาโน่มะพร้าว | 60 |
   | ชาใต้ | 50 |
   | เพียวมัทฉะ | 50 |
   | มัทฉะลาเต้ | 60 |
   | มัทฉะมะพร้าว | 60 |
-  | อเมริกาโน่มะพร้าว | 60 |
-  | โกโก้ | 55 |
+  | โกโก้ | 60 |
   | บ๊วยโซดา | 45 |
+  | แดงโซดา | 45 |
   | อเมริกาโน่ร้อน | 40 |
+  | ชาใต้ร้อน | 45 |
+  | เพียวมัทฉะร้อน | 50 |
 
   Prices are set in the admin UI. Do not hard-code them.
 - **Pure Matcha:** Yamito **4 g** (SENSORY_LOCKED). The approved-recipes code still suggests 5 g / 180 g. Do not "confirm" or change that recipe until the owner finishes the tasting.
@@ -74,7 +78,7 @@ Older audits in `docs/` are dated snapshots, not todo lists. Check the actual co
 - **Promotions:**
   - No B1G1 and no deep discounts by default.
   - Any promo must leave profit ≥ 25 THB/cup.
-  - Never discount กาแฟโบราณ or hot Americano.
+  - Never discount hot Americano. It earns and redeems no loyalty stamps.
 - **Solo-operator UX:** as few taps as possible.
   - Quick-add uses the default sweetness.
   - After payment, take the next order first.
