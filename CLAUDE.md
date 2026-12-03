@@ -70,7 +70,7 @@ Older audits in `docs/` are dated snapshots, not todo lists. Check the actual co
   | เพียวมัทฉะร้อน | 50 |
 
   Prices are set in the admin UI. Do not hard-code them.
-- **Pure Matcha:** Yamito **4 g** (SENSORY_LOCKED). The approved-recipes code still suggests 5 g / 180 g. Do not "confirm" or change that recipe until the owner finishes the tasting.
+- **Pure Matcha:** Llamito matcha (Thai label "ตรา ยามิโตะ", ceremonial grade, 250 g can) **4 g** (SENSORY_LOCKED). The approved-recipes code still suggests 5 g / 180 g. Do not "confirm" or change that recipe until the owner finishes the tasting.
 - **Coconut drinks:** Senorita (Mitr Phol) Nam-Hom coconut syrup + water. No fresh coconut water.
 - **Ice and dairy:**
   - Tube ice shop-wide. The cup weight used by the app and the POS must match the owner's measured average.
