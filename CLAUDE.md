@@ -46,7 +46,7 @@ Older audits in `docs/` are dated snapshots, not todo lists. Check the actual co
 ## Shop decisions the code must follow (owner-approved, Nov 2026)
 - **Sweetness labels:** `หวาน` (100%) · `หวานน้อย` (50%) · `ไม่หวาน` (0%).
   - Do **not** show the word "ปกติ". `lib/domain/quick-order.mjs` still accepts it only as legacy input mapped to `หวาน`.
-  - Americano (iced or hot) and Pure Matcha: ask the customer every cup. `ไม่หวาน` = no syrup.
+  - Americano and Pure Matcha (iced or hot): ask the customer every cup. `ไม่หวาน` = no syrup. ชาใต้ร้อน and hot milk drinks quick-add `หวาน` (owner, 4 Dec).
   - Coconut drinks and แดงโซดา have one sweetness level only, with no choice. Cocoa and บ๊วยโซดา keep all three levels.
 - **Opening menu: 14 drinks (owner, 30 Nov 2026).** 11 iced (16 oz cup) + 3 hot (8 oz hot cup). No S/M/L. No blended drinks.
   - กาแฟโบราณ was cut on 30 Nov and is a rotating item only (the POS has no boran product).
