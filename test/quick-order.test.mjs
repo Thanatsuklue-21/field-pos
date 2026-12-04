@@ -81,3 +81,10 @@ test('Americano and Pure Matcha have no default sweetness: the tap opens the pic
   assert.equal(mustAskSweetness('อเมริกาโน่บ๊วยโซดา'),false);
   assert.equal(quickAddVariant([{label:'Standard'}],'Americano').label,'Standard','single recipe still quick-adds');
 });
+
+test('hot menu (owner 30 Nov / 3 Dec): hot Americano and hot Pure Matcha ask every cup, hot tea and hot milk drinks quick-add หวาน',()=>{
+  for(const n of ['อเมริกาโน่ร้อน','เพียวมัทฉะร้อน'])assert.equal(quickAddVariant(sweet,n),null,n);
+  for(const n of ['ชาใต้ร้อน','ลาเต้ร้อน','มัทฉะลาเต้ร้อน','โกโก้ร้อน'])assert.equal(quickAddVariant(sweet,n).label,'100%',n);
+  // Iced and hot versions of a drink follow the same rule.
+  for(const n of ['เพียวมัทฉะ','อเมริกาโน่','ชาใต้','มัทฉะลาเต้'])assert.equal(mustAskSweetness(n),mustAskSweetness(n+'ร้อน'),n);
+});
