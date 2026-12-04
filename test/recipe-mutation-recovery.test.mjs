@@ -31,8 +31,8 @@ test("ambiguous publish transport keeps request and exact replay clears it",asyn
 
 test("reconcile and comment create require exact operation-specific acknowledgement",async t=>{
   const x=await mod(t);
-  const reconcileStore=storage(),reconcile=x.prepareRecipeMutationIntent("owner",{requestKey:"recipe-reconcile-01",operation:"reconcile",updateId:"pure-matcha-2026-10-12-5-180"},reconcileStore);
-  await x.sendRecipeMutationIntent(reconcile,async body=>({ok:true,requestKey:body.requestKey,performedBy:"owner",operation:"reconcile",updateId:body.updateId,menuId:"pure-matcha",variant:"Standard",items:{matcha:5,water:180},version:1,id:"rv-r1"}),reconcileStore);
+  const reconcileStore=storage(),reconcile=x.prepareRecipeMutationIntent("owner",{requestKey:"recipe-reconcile-01",operation:"reconcile",updateId:"field-orange-2026-10-03-25-145"},reconcileStore);
+  await x.sendRecipeMutationIntent(reconcile,async body=>({ok:true,requestKey:body.requestKey,performedBy:"owner",operation:"reconcile",updateId:body.updateId,menuId:"field-orange",variant:"Standard",items:{orangeMix:25,water:145},version:1,id:"rv-r1"}),reconcileStore);
   assert.equal(x.readRecipeMutationIntent("owner",reconcileStore),null);
 
   const commentStore=storage(),comment=x.prepareRecipeMutationIntent("owner",{requestKey:"recipe-comment-001",operation:"commentCreate",menuId:"menu-1",variant:"Standard",authorType:"owner",authorName:"owner",text:"balanced"},commentStore);

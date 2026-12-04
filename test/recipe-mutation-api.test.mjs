@@ -17,11 +17,13 @@ async function setup(t){
   const doc={
     ingredients:{
       matcha:{name:"Matcha",unit:"g",qty:1000,unitCost:1,costStatus:"CONFIRMED",costKind:"powder",wasteMargin:0,archived:false},
-      water:{name:"Water",unit:"g",qty:5000,unitCost:0.01,costStatus:"CONFIRMED",costKind:"water",wasteMargin:0,archived:false}
+      water:{name:"Water",unit:"g",qty:5000,unitCost:0.01,costStatus:"CONFIRMED",costKind:"water",wasteMargin:0,archived:false},
+      orangeMix:{name:"Orange mix",unit:"g",qty:1000,unitCost:0.1,costStatus:"CONFIRMED",costKind:"syrup",wasteMargin:0,archived:false}
     },
     menu:[
       {id:"menu-1",name:"Test Latte",category:"OTHER",price:90,enabled:false,archived:false,variants:[{label:"Standard",recipe:{items:{matcha:4,water:170}}}]},
-      {id:"pure-matcha",name:"Pure Matcha",category:"MATCHA",price:80,enabled:false,archived:false,variants:[{label:"Standard",recipe:{items:{matcha:4,water:170}}}]}
+      {id:"pure-matcha",name:"Pure Matcha",category:"MATCHA",price:80,enabled:false,archived:false,variants:[{label:"Standard",recipe:{items:{matcha:4,water:170}}}]},
+      {id:"field-orange",name:"FIELD Orange",category:"OTHER",price:60,enabled:false,archived:false,variants:[{label:"Standard",recipe:{items:{orangeMix:35,water:135}}}]}
     ],
     sales:[],orders:[],expenses:[],closes:[],recipeComments:[],settings:{},posRequestKeys:{}
   };
@@ -57,14 +59,14 @@ test("recipe publish durable key rejects changed payload and another actor",asyn
 });
 
 test("approved reconcile exact replay wins after legacy drift has already been consumed",async t=>{
-  const {db,handler}=await setup(t),body={requestKey:"recipe-api-reconcile-01",operation:"reconcile",updateId:"pure-matcha-2026-10-12-5-180"};
+  const {db,handler}=await setup(t),body={requestKey:"recipe-api-reconcile-01",operation:"reconcile",updateId:"field-orange-2026-10-03-25-145"};
   const first=await send(handler,req("admin/recipes/reconcile","token-1","csrf-1",body));
-  assert.equal(first.status,201);assert.equal(first.body.operation,"reconcile");assert.equal(first.body.menuId,"pure-matcha");
+  assert.equal(first.status,201);assert.equal(first.body.operation,"reconcile");assert.equal(first.body.menuId,"field-orange");
   const replay=await send(handler,req("admin/recipes/reconcile","token-1","csrf-1",body));
   assert.equal(replay.status,200);assert.equal(replay.body.replayed,true);assert.equal(replay.body.id,first.body.id);assert.equal(replay.body.version,first.body.version);
-  assert.equal(Number((await db.execute("SELECT COUNT(*) AS n FROM field_recipe_versions WHERE menu_id='pure-matcha'")).rows[0].n),1);
-  const state=JSON.parse((await db.execute("SELECT document FROM field_state WHERE singleton=1")).rows[0].document),variant=state.menu.find(x=>x.id==="pure-matcha").variants[0];
-  assert.equal(variant.recipeVersion,first.body.version);assert.deepEqual(variant.recipe.items,{matcha:5,water:180});
+  assert.equal(Number((await db.execute("SELECT COUNT(*) AS n FROM field_recipe_versions WHERE menu_id='field-orange'")).rows[0].n),1);
+  const state=JSON.parse((await db.execute("SELECT document FROM field_state WHERE singleton=1")).rows[0].document),variant=state.menu.find(x=>x.id==="field-orange").variants[0];
+  assert.equal(variant.recipeVersion,first.body.version);assert.deepEqual(variant.recipe.items,{orangeMix:25,water:145});
 });
 
 test("recipe comment create exact replay leaves one R&D note",async t=>{
@@ -83,7 +85,7 @@ test("non-idempotent recipe POSTs require durable request identity",async t=>{
   const {handler}=await setup(t);
   for(const [route,body] of [
     ["admin/recipes/publish",{menuId:"menu-1",variant:"Standard",items:{matcha:5}}],
-    ["admin/recipes/reconcile",{updateId:"pure-matcha-2026-10-12-5-180"}],
+    ["admin/recipes/reconcile",{updateId:"field-orange-2026-10-03-25-145"}],
     ["admin/recipes/comments",{menuId:"menu-1",variant:"Standard",authorType:"owner",authorName:"owner",text:"good"}]
   ]){
     const res=await send(handler,req(route,"token-1","csrf-1",body));
