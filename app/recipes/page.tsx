@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState} from "react";
 import {MinusCircle,Plus,Pencil,X} from "lucide-react";
 import AuthGate from "@/components/auth-gate";
 import {api,type Session} from "@/lib/api-client";
+import {parseRdRecipeExport,planRdRecipeImport} from "@/lib/domain/rd-recipe-import.mjs";
 import {prepareRecipeMutationIntent,readRecipeMutationIntent,sendRecipeMutationIntent,type RecipeMutationBody,type RecipeMutationIntent} from "@/lib/recipe-mutation-recovery";
 
 type Ingredient={id:string;name:string;unit:string;qty:number;unitCost:number;standardUnitCost:number;archived:boolean};
@@ -21,6 +22,7 @@ function View({session}:{session:Session}){
   const [authorType,setAuthorType]=useState<Comment["authorType"]>("customer"),[authorName,setAuthorName]=useState(""),[commentText,setCommentText]=useState(""),[editing,setEditing]=useState<Comment|null>(null);
   const [pendingRecipeIntent,setPendingRecipeIntent]=useState<RecipeMutationIntent|null>(null),[recipeRecoveryBlocked,setRecipeRecoveryBlocked]=useState(false);
   const recipeRecoveryRef=useRef(false);
+  const [rdText,setRdText]=useState(""),[rdPlan,setRdPlan]=useState<ReturnType<typeof planRdRecipeImport>|null>(null),[rdError,setRdError]=useState("");
   const load=()=>api<Data>("/api/admin/recipes").then(d=>{setData(d);if(!menuId&&d.menus[0])setMenuId(d.menus[0].id)});
   useEffect(()=>{if(session.user.role==="admin")load().catch(()=>{})},[]);
   const menu=useMemo(()=>data?.menus.find(x=>x.id===menuId)||null,[data,menuId]);
@@ -130,6 +132,25 @@ function View({session}:{session:Session}){
       await submitRecipeIntent(intent,false);
     }catch(e:any){setMsg(recipeError(e?.message||"recipe_recovery_unavailable"));if(e?.message==="recipe_recovery_unavailable")setRecipeRecoveryBlocked(true)}
   }
+  function previewRdImport(){
+    setRdPlan(null);setRdError("");
+    try{setRdPlan(planRdRecipeImport(parseRdRecipeExport(rdText),{menus:data?.menus||[],ingredients:data?.ingredients||[]}))}
+    catch(e:any){setRdError(({rd_export_not_json:"ไม่ใช่ไฟล์สูตรจากแอป R&D",rd_export_wrong_kind:"ไม่ใช่ไฟล์สูตรจากแอป R&D",rd_export_wrong_version:"ไฟล์สูตรเป็นรุ่นที่ POS ยังอ่านไม่ได้",rd_export_invalid:"ข้อมูลสูตรในไฟล์ไม่ถูกต้อง"} as Record<string,string>)[e?.message]||"อ่านไฟล์สูตรไม่ได้")}
+  }
+  async function applyRdChange(c:{menuId:string;menuName:string;variant:string;to:Record<string,number>}){
+    if(recipeRecoveryBlocked){setMsg(recipeError("recipe_recovery_unavailable"));return}
+    let existing:RecipeMutationIntent|null=null;
+    try{existing=readRecipeMutationIntent(session.user.id)}
+    catch{setRecipeRecoveryBlocked(true);setMsg(recipeError("recipe_recovery_unavailable"));return}
+    if(existing){setPendingRecipeIntent(existing);await submitRecipeIntent(existing,true);return}
+    if(!window.confirm("ใช้สูตรจากแอป R&D กับ "+c.menuName+" · "+c.variant+"? ระบบจะสร้าง Recipe Version ใหม่และเก็บประวัติเดิมไว้"))return;
+    try{
+      const intent=prepareRecipeMutationIntent(session.user.id,{requestKey:crypto.randomUUID(),operation:"publish",menuId:c.menuId,variant:c.variant,items:c.to});
+      setPendingRecipeIntent(intent);
+      const result=await submitRecipeIntent(intent,false);
+      if(result)setRdPlan(p=>p?{...p,changes:p.changes.filter(x=>!(x.menuId===c.menuId&&x.variant===c.variant))}:p);
+    }catch(e:any){setMsg(recipeError(e?.message||"recipe_recovery_unavailable"));if(e?.message==="recipe_recovery_unavailable")setRecipeRecoveryBlocked(true)}
+  }
   async function reconcileApproved(d:Drift){
     if(recipeRecoveryBlocked){setMsg(recipeError("recipe_recovery_unavailable"));return}
     let existing:RecipeMutationIntent|null=null;
@@ -172,6 +193,19 @@ function View({session}:{session:Session}){
     <p className="gold m-0 text-[9px] font-bold tracking-[.26em] sm:text-[10px]">R&amp;D CONTROL</p><h1 className="mt-1 text-xl font-semibold sm:text-2xl">RECIPE VERSIONING</h1><p className="mt-1 text-xs text-slate-500">เลือกวัตถุดิบจาก Stock Master · ใส่ปริมาณที่ใช้จริง · ต้นทุนอัปเดตจากราคาซื้อล่าสุด</p>
     {(pendingRecipeIntent||recipeRecoveryBlocked)&&<div role="status" aria-live="polite" aria-atomic="true" className="mt-3 rounded-[20px] border-2 border-amber-300 bg-amber-50 p-3 text-xs text-amber-950"><div className="flex flex-wrap items-center justify-between gap-2"><div><b>{recipeRecoveryBlocked?"ระบบป้องกัน Recipe ซ้ำใช้งานไม่ได้":"มีรายการ Recipe เดิมรอยืนยัน"}</b><p className="mt-1">{recipeRecoveryBlocked?"ระบบหยุดการเขียน Recipe ใหม่จนกว่าจะอ่าน recovery storage ได้":"ห้าม Publish/Reconcile/สร้าง Comment ใหม่แทน · ระบบจะใช้ Request เดิมจนกว่าจะรู้ผลแน่ชัด"}</p></div>{pendingRecipeIntent&&<button disabled={busy} onClick={()=>recoverRecipeMutation()} className="min-h-11 rounded-xl bg-amber-900 px-4 font-bold text-white disabled:opacity-40">ตรวจ Request เดิม</button>}</div></div>}
     {(data?.approvedDrift||[]).length>0&&<div className="mt-3 space-y-2">{data!.approvedDrift.map(d=><div key={d.updateId+":"+d.variant} className="rounded-[20px] border border-amber-300 bg-amber-50 p-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><b className="text-sm text-amber-900">สูตรยังไม่ตรง FIELD Approved Master</b><p className="mt-1 text-xs text-amber-800">{d.menuName} · {d.variant} · {Object.entries(d.from).map(([k,v])=>k+" "+v).join(" + ")} → {Object.entries(d.to).map(([k,v])=>k+" "+v).join(" + ")}</p></div><button disabled={busy||!!pendingRecipeIntent||recipeRecoveryBlocked} onClick={()=>reconcileApproved(d)} className="min-h-11 rounded-full bg-[#d4af37] px-4 text-xs font-bold text-black">ใช้สูตรอนุมัติ</button></div></div>)}</div>}
+
+    <details className="glass card mt-3 p-4"><summary className="min-h-11 cursor-pointer text-sm font-semibold">นำเข้าสูตรที่ล็อกแล้วจากแอป R&amp;D</summary>
+      <p className="mt-2 text-xs text-slate-500">วางไฟล์จากปุ่ม &quot;คัดลอกสูตรที่พร้อมไป POS&quot; ในแอป R&amp;D · เปลี่ยนเฉพาะวัตถุดิบที่ระบุ แก้ว ฝา หลอด น้ำแข็ง คงเดิม · ยังไม่บันทึกจนกว่าจะกดใช้ทีละสูตร</p>
+      <textarea value={rdText} onChange={e=>setRdText(e.target.value)} placeholder="วางไฟล์สูตรจากแอป R&D" className="mt-2 min-h-24 w-full rounded-2xl border bg-slate-50 px-4 py-3 font-mono text-xs"/>
+      <button disabled={!rdText.trim()||!data} onClick={previewRdImport} className="mt-2 min-h-11 rounded-full border px-4 text-xs font-bold disabled:opacity-40">ดูว่าจะเปลี่ยนอะไร</button>
+      {rdError&&<p className="mt-2 text-sm text-red-700">{rdError}</p>}
+      {rdPlan&&<div className="mt-3 space-y-2">
+        {rdPlan.changes.map(c=><div key={c.menuId+":"+c.variant} className="rounded-2xl border bg-white p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><b className="text-sm">{c.menuName} · {c.variant}</b><p className="mt-1 text-xs text-slate-600">{Object.entries(c.from).map(([k,v])=>(byId[k]?.name||k)+" "+v).join(" + ")} → {Object.entries(c.to).map(([k,v])=>(byId[k]?.name||k)+" "+v).join(" + ")}</p>{c.kept.length>0&&<p className="mt-1 text-xs text-slate-500">คงเดิม: {c.kept.map(k=>byId[k]?.name||k).join(", ")}</p>}</div><button disabled={busy||!!pendingRecipeIntent||recipeRecoveryBlocked} onClick={()=>applyRdChange(c)} className="min-h-11 rounded-full bg-[#d4af37] px-4 text-xs font-bold text-black disabled:opacity-40">ใช้สูตรนี้</button></div></div>)}
+        {rdPlan.unchanged.map(c=><p key={"same:"+c.menuId+":"+c.variant} className="text-xs text-slate-500">{c.menuName} · {c.variant}: ตรงกับ POS อยู่แล้ว</p>)}
+        {rdPlan.problems.map((p,i)=><p key={"p"+i} className="text-xs text-amber-800">{p.recipe}: {({menu_not_found:"ไม่พบเมนูนี้ใน POS",variant_not_found:"ไม่พบระดับหวานนี้ในเมนู",ingredient_missing:"วัตถุดิบไม่อยู่ใน Stock Master",empty_recipe:"สูตรจะว่างเปล่า"} as Record<string,string>)[p.code]||p.code} ({p.detail}) · ไม่เปลี่ยน</p>)}
+        {!rdPlan.changes.length&&!rdPlan.unchanged.length&&!rdPlan.problems.length&&<p className="text-xs text-slate-500">ไฟล์นี้ยังไม่มีสูตรที่ล็อกครบ</p>}
+      </div>}
+    </details>
 
     <div className="mt-4 grid gap-3 xl:grid-cols-[.8fr_2fr]">
       <div className="glass card p-4"><label className="text-xs text-slate-500">เมนู</label><select value={menuId} onChange={e=>setMenuId(e.target.value)} className="mt-1 w-full rounded-2xl border bg-white px-3 py-3">{data?.menus.map(x=><option key={x.id} value={x.id}>{x.name}{x.enabled?" · เปิดขาย":" · Draft"}</option>)}</select><label className="mt-3 block text-xs text-slate-500">สูตร / Variant</label><select value={variant} onChange={e=>setVariant(e.target.value)} className="mt-1 w-full rounded-2xl border bg-white px-3 py-3">{menu?.variants.map(x=><option key={x.label}>{x.label}</option>)}</select><div className="mt-3 rounded-2xl bg-slate-50 p-3 text-sm"><span className="text-slate-500">Recipe version</span><b className="ml-2">{currentVariant?.recipeVersion||"Legacy"}</b><div className="mt-2 flex justify-between"><span>ต้นทุนวัตถุดิบประมาณ</span><b className="text-[#765b08]">฿{recipeCost.toFixed(2)}</b></div></div><button disabled={busy||!!pendingRecipeIntent||recipeRecoveryBlocked||!menuId||!variant} onClick={publish} className="mt-3 min-h-12 w-full rounded-full bg-[#d4af37] font-bold text-black disabled:opacity-40">{busy?"กำลังบันทึก...":"PUBLISH NEW VERSION"}</button>{msg&&<p className="mt-3 rounded-xl bg-white px-3 py-2 text-center text-sm">{msg}</p>}</div>
